@@ -13,6 +13,16 @@
 - **Released:** **v0.3.0** on 2026-12-12 at Tim's request: https://github.com/ninepointlabs/tazus-addon/releases/tag/v0.3.0. The annotated tag `v0.3.0` points at `8f5d80c` on `main` (PR #3's merge `e33b310` plus the STATUS commit); the Test run on that commit passed (49011813185). Before tagging, `omaforge clients` reported Forever **1.60.1.71346** / Interface 16001, matching both TOCs, so no bump was needed. The Release workflow passed (run 49011853593). Assets are `TazusAddon-v0.3.0.zip` and `release.json` (flavor `forever`, interface 16001). I downloaded the zip and checked it: TOC `## Version: v0.3.0`, Interface 16001, all 57 TOC-listed files present, including `Modules/Consumables.lua` and `UI/ConsumablesBar.lua`. It is marked Latest. The packager's commit-list notes were replaced with a short summary in the v0.2.0 style. No Linux executables, so no autonomix-cli.
 - **v0.3.0** is the latest release. In the repo the TOC says `@project-version@`; the packager fills in the tag's version in the release zip.
 
+## Consumables bar drink fix (2026-12-12): on a PR, not merged
+
+Tim reported after v0.3.0 that the bar did not pick up Refreshing Spring Water. Forever's tooltip for it ("Use: Restores 191 mana over 18 sec. Must remain seated while drinking.", Wowhead Forever tooltip) already matched the drink pattern. The likely cause: at login the item's data was not loaded yet, the bar cached "not a consumable" for it and never looked again. Not reproduced in game; the headless test replays that sequence.
+- A consumable the bar cannot place is no longer cached; it is checked again on the next scan, and up to 5 extra scans run 3 seconds apart while something is still loading.
+- Vendor and conjured drinks are now known by item ID (like potions and bandages), so they work even before the tooltip loads.
+- The drink pattern also accepts "while drinking" and percent amounts.
+- `/tazu consumables debug` lists what each button found and any consumable it could not place, with its "Use:" line.
+- Checks: `lua5.1 tests/run.lua` 55/55 (1 new), `build_data.py --check` up to date, `luac5.1 -p` pass.
+- Check in game: Refreshing Spring Water shows on Eat & drink (right-click drinks). If not, run `/tazu consumables debug` and send the output.
+
 ## Specs guide, totem guide, consumables bar (2026-12-12): merged to main, released as v0.3.0
 
 **PR:** https://github.com/ninepointlabs/tazus-addon/pull/3, `feature/specs-totems-consumables` → `main`. **Merged 2026-12-12 on Tim's request** with a merge commit, `e33b310`; tagged and released as **v0.3.0** the same day (see Released above). Built from Hermes' brief of 2026-12-10. The research edits that sat uncommitted on `main` (`research/NOTES.md` Nov 17 to Dec 8 recheck log, `research/sources.md` Dec 8 sources) are carried in their own commit, unchanged.

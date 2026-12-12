@@ -284,6 +284,10 @@ local function Slash(msg)
         ns.Print("Shaman bar moved back to its default spot.")
     elseif cmd == "consumables" or cmd == "food" then
         if arg == "reset" then ns.ConsumablesBar.ResetPosition() ns.Print("Consumables bar moved back to its default spot.") return end
+        if arg == "debug" then
+            for _, line in ipairs(ns.Consumables.DebugLines()) do ns.Print(line) end
+            return
+        end
         if ns.ConsumablesBar.SetEnabled(not ns.db.char.consumables.enabled) then
             ns.Print("Consumables bar " .. (ns.db.char.consumables.enabled and "on" or "off") .. ".")
         end
@@ -295,7 +299,7 @@ local function Slash(msg)
         ns.Print("/tazu [home|rotation|gear|leveling|talents|learn|news|settings] · also: totems cooldowns mana trainer quests riding reminders sources about")
         ns.Print("/tazu spec [ele|enh|resto] · /tazu profile [A|B] · /tazu hud · /tazu reset-hud · /tazu remind")
         ns.Print("/tazu imbue [key|debug] · /tazu shock [key|shift|ctrl|alt] · /tazu heal [key] · /tazu nova [key] · /tazu bar (reset position)")
-        ns.Print("/tazu pvp [on|off] (PvP mode for this profile) · /tazu consumables [reset] (turn the consumables bar on or off)")
+        ns.Print("/tazu pvp [on|off] (PvP mode for this profile) · /tazu consumables [reset|debug] (turn the consumables bar on or off)")
     end
 end
 

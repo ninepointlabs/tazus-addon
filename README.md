@@ -106,7 +106,7 @@ Forever runs Blizzard's newer addon restrictions: **no combat log for addons**, 
 | `/tazu nova [key]` | Toggle the Fire Nova button or set its key |
 | `/tazu pvp [on\|off]` | PvP mode for the active profile |
 | `/tazu bar` | Move the Shaman bar back to its default spot |
-| `/tazu consumables [reset]` | Turn the consumables bar on or off, or move it back to its default spot |
+| `/tazu consumables [reset\|debug]` | Turn the consumables bar on or off, move it back to its default spot, or list what it found in your bags |
 | `/tazu specs` | Open Learn the Shaman › Your specs |
 | `/tazu hud` · `reset-hud` · `remind` | Rotation helper on/off, reset its position, check reminders now |
 
