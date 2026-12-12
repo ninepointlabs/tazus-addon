@@ -14,7 +14,7 @@
 
 ## Specs guide, totem guide, consumables bar (2026-12-12): on a PR, not merged
 
-**Branch:** `feature/specs-totems-consumables` → `main` (PR link in the PR list; not merged, tagged or released). Built from Hermes' brief of 2026-12-10. The research edits that sat uncommitted on `main` (`research/NOTES.md` Nov 17 to Dec 8 recheck log, `research/sources.md` Dec 8 sources) are carried in their own commit, unchanged.
+**PR:** https://github.com/ninepointlabs/tazus-addon/pull/3, `feature/specs-totems-consumables` → `main` (not merged, tagged or released). Built from Hermes' brief of 2026-12-10. The research edits that sat uncommitted on `main` (`research/NOTES.md` Nov 17 to Dec 8 recheck log, `research/sources.md` Dec 8 sources) are carried in their own commit, unchanged.
 
 ### What changed
 1. **Learn the Shaman › Your specs** (new sub-tab, your spec first): per spec, role, where it shines, 3 to 5 plain sentences on how it plays, weapons by level, and 3 or 4 key buttons. Forever facts only: no dual wield, Enhancement is two-handed, train Two-Handed Maces and Axes early, slow 2H (3.3 to 3.8) from Windfury Weapon at 30, casters on staves or one-hand plus shield. Stormstrike's level conflict and Riptide's numbers are flagged.
