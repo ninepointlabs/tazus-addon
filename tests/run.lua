@@ -1404,6 +1404,33 @@ test("consumables bar: best item from mocked bags, counts, secure /use, out-of-c
     S.level = 24
 end)
 
+test("consumables: a drink whose tooltip is still loading is found once it loads (Refreshing Spring Water)", function()
+    emptyBags()
+    S.level = 10
+    -- Known drink: found by item ID even before its "Use:" line is there.
+    S.itemLines["item:159"] = { "Refreshing Spring Water" }
+    S.itemInfo[159] = { classID = 0 }
+    -- Unknown drink: name only at first, as the client gives it while loading.
+    S.itemLines["item:9001"] = { "New Forever Water" }
+    S.itemInfo[9001] = { classID = 0 }
+    S.bagSlots = { [0] = { "item:159", "item:9001" } }
+    S.bagStacks = { ["0:1"] = 5, ["0:2"] = 2 }
+    local timers = #M.timers
+    ns.Consumables.Scan()
+    eq(ns.Consumables.Count("water"), 5, "Refreshing Spring Water is a drink with no tooltip yet")
+    truthy(ns.Consumables.unsure[9001], "unknown item not placed yet")
+    truthy(#M.timers > timers, "a rescan is queued while something is still loading")
+    local dbg = table.concat(ns.Consumables.DebugLines(), "\n")
+    truthy(dbg:find("Drink: ", 1, true) and dbg:find("Not placed: New Forever Water", 1, true), "debug shows drinks and unplaced items")
+    -- The tooltip loads (Forever's text, Wowhead Forever tooltip for item 159).
+    S.itemLines["item:9001"] = { "New Forever Water", "Use: Restores 191 mana over 18 sec. Must remain seated while drinking." }
+    ns.Consumables.Scan()
+    eq(ns.Consumables.Count("water"), 7, "not cached as 'not a consumable': found on the next scan")
+    eq(ns.Consumables.unsure[9001], nil)
+    S.itemLines["item:159"], S.itemLines["item:9001"] = nil, nil
+    emptyBags()
+end)
+
 test("consumables bar off: no scan, no frame updates, hidden; on again works", function()
     S.level = 30
     stockBags()

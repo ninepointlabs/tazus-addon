@@ -39,6 +39,10 @@ Cons.KNOWN = {
     healthstone = { [5512] = 1, [19004] = 1, [19005] = 1, [5511] = 2, [19006] = 2, [19007] = 2, [5509] = 3, [19008] = 3,
         [19009] = 3, [5510] = 4, [19010] = 4, [19011] = 4, [9421] = 5, [19012] = 5, [19013] = 5 },
     bandage = { [1251] = 1, [2581] = 2, [3530] = 3, [3531] = 4, [6450] = 5, [6451] = 6, [8544] = 7, [8545] = 8, [14529] = 9, [14530] = 10 },
+    -- Drinks (Wowhead Classic and Forever item pages). All the same tier: the
+    -- best one is picked by required level, item level and the amount restored.
+    water = { [159] = 1, [1179] = 1, [1205] = 1, [1708] = 1, [1645] = 1, [8766] = 1, [19300] = 1,
+        [5350] = 1, [2288] = 1, [2136] = 1, [3772] = 1, [8077] = 1, [8078] = 1, [8079] = 1 },
 }
 
 -- Weapon items. kind: "spell" oils (spell power or mana regen), "sharp" stones
@@ -79,7 +83,8 @@ function Cons.Classify(info)
         local t = clean(line)
         if t == "conjured item" then conjured = true end
         if t:find("well fed", 1, true) then wellFed = true end
-        if t:find("^use: restores [%d%.,]+ mana over") or t:find("^use: restores [%d%.,]+ health and [%d%.,]+ mana over") then water = true end
+        if t:find("^use: restores [%d%.,]+%%? mana over") or t:find("^use: restores [%d%.,]+%%? health and [%d%.,]+%%? mana over")
+            or t:find("while drinking", 1, true) then water = true end
         if t:find("^use: restores [%d%.,]+ health over") then food = true end
         if t:find("^use: restores [%d%.,]+ to [%d%.,]+ health") then heal = true end
         if t:find("^use: restores [%d%.,]+ to [%d%.,]+ mana") then mana = true end
@@ -228,6 +233,8 @@ end
 local cache = {} -- itemID -> info (cat = false: not a consumable)
 local scan = { items = {}, byKind = {}, at = 0 }
 
+Cons.unsure = {} -- itemID -> what we saw, for /tazu consumables debug
+
 function Cons.ClearCache() cache = {} end
 
 function Cons.Enabled()
@@ -237,8 +244,13 @@ end
 local function itemInfo(itemID, link)
     local c = cache[itemID]
     if c then return c end
+    local known
+    for _, list in pairs(Cons.KNOWN) do if list[itemID] then known = true end end
     local lines = ns.Stats.LinesForLink(link)
-    if not lines or #lines < 1 then return nil end -- tooltip not cached yet: next scan
+    if not lines or #lines < 1 then -- tooltip not cached yet: next scan (known items need no tooltip)
+        if not known and not Cons.WEAPON_ITEMS[itemID] then return nil end
+        lines = {}
+    end
     local getInfo = (C_Item and C_Item.GetItemInfo) or rawget(_G, "GetItemInfo")
     local name, itemLevel, minLevel
     if getInfo then
@@ -255,6 +267,13 @@ local function itemInfo(itemID, link)
     c = { kind = kind or false, name = name, itemLevel = type(itemLevel) == "number" and itemLevel or nil,
         minLevel = type(minLevel) == "number" and minLevel or nil, amount = Cons.Amount(lines) }
     for _, list in pairs(Cons.KNOWN) do if list[itemID] then c.tier = list[itemID] end end
+    -- A consumable we could not place may just not be loaded yet (no name, or
+    -- its "Use:" line still missing): try again on the next scan, don't cache it.
+    if not kind and (classID == nil or classID == 0) then
+        Cons.unsure[itemID] = { name = name, lines = lines, classID = classID }
+        return c
+    end
+    Cons.unsure[itemID] = nil
     if kind == "buffFood" then c.effect = Cons.ParseWellFed(lines) end
     local w = Cons.WEAPON_ITEMS[itemID]
     if w then c.weapon, c.tier = w, w.tier
@@ -267,10 +286,12 @@ local function itemInfo(itemID, link)
 end
 
 -- Scan the bags now. Returns { items, byKind, at }. Does nothing while the bar is off.
+local retries = 0
 function Cons.Scan()
     if not Cons.Enabled() then return scan end
     local items, byKind = {}, {}
     for _, k in ipairs(Cons.KINDS) do byKind[k] = {} end
+    Cons.unsure = {}
     if C_Container then
         for bag = 0, (NUM_BAG_SLOTS or 4) do
             local n = safe(C_Container.GetContainerNumSlots, bag) or 0
@@ -291,10 +312,41 @@ function Cons.Scan()
     end
     scan = { items = items, byKind = byKind, at = GetTime() }
     ns.Fire("CONSUMABLES_SCANNED")
+    -- Items still loading: look again shortly, a few times at most.
+    if next(Cons.unsure) and retries < 5 then
+        retries = retries + 1
+        C_Timer.After(3, function() Cons.QueueScan() end)
+    elseif not next(Cons.unsure) then
+        retries = 0
+    end
     return scan
 end
 
 function Cons.Last() return scan end
+
+-- Lines for /tazu consumables debug: what each kind found, and the
+-- consumables it could not place (with their "Use:" line, if any).
+function Cons.DebugLines()
+    local out = {}
+    if not Cons.Enabled() then return { "The consumables bar is off." } end
+    Cons.Scan()
+    for _, k in ipairs(Cons.KINDS) do
+        local names = {}
+        for _, e in ipairs(scan.byKind[k] or {}) do
+            table.insert(names, tostring(e.name or e.itemID) .. " x" .. tostring(e.count or 1)
+                .. (e.minLevel and e.minLevel > 1 and (" (level " .. e.minLevel .. ")") or ""))
+        end
+        table.insert(out, Cons.LABELS[k] .. ": " .. (#names > 0 and table.concat(names, ", ") or "none"))
+    end
+    for id, u in pairs(Cons.unsure) do
+        local use = "no Use: line yet"
+        for _, line in ipairs(u.lines or {}) do
+            if clean(line):find("^use:") then use = line end
+        end
+        table.insert(out, "Not placed: " .. tostring(u.name or id) .. " (item " .. id .. "): " .. use)
+    end
+    return out
+end
 
 local pending
 function Cons.QueueScan()
