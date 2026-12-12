@@ -229,7 +229,8 @@ G.C_Container = {
     GetContainerItemInfo = function(bag, slot)
         local link = S.bagSlots[bag] and S.bagSlots[bag][slot]
         local id = link and tonumber(tostring(link):match("item:(%d+)"))
-        return link and { hyperlink = link, stackCount = (S.bagStacks and S.bagStacks[link]) or 1, itemID = id } or nil
+        local count = (S.bagStacks and (S.bagStacks[bag .. ":" .. slot] or S.bagStacks[link])) or 1
+        return link and { hyperlink = link, stackCount = count, itemID = id } or nil
     end,
 }
 G.NUM_BAG_SLOTS = 4

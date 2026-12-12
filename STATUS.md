@@ -1,4 +1,4 @@
-# STATUS: Tazu's Addon (2026-11-25)
+# STATUS: Tazu's Addon (2026-12-12)
 
 **What it is:** the WoW Forever-only, do-everything Shaman companion for **Tazu** (Troll Shaman, Horde, realm Ganj = `CAMWOWUS2Realm1PvE`, Normal/PvE). It follows the structure, window and website style of Andric's, Parzelle's and Tristan's addons (newest pattern where they differ), without Tristan's PvP section.
 
@@ -11,6 +11,33 @@
 - **Not done (not authorized):** no CurseForge/Wago, no Pages setting, no DNS, no email or social posts.
 - **Released:** **v0.2.0** on 2026-11-25 at Tim's request: https://github.com/ninepointlabs/tazus-addon/releases/tag/v0.2.0. The annotated tag `v0.2.0` points at `e795781` on `main` (PR #2's merge `a5b86f1` plus the STATUS commit); the Test run on that commit passed (45634660125). Before tagging, `omaforge clients` reported Forever **1.60.1.71091** / Interface 16001. The build is newer than 70938, but the Interface is unchanged and matches both TOCs, so no bump was needed. The Release workflow passed (run 45634743746). Assets are `TazusAddon-v0.2.0.zip` and `release.json`. I downloaded the zip and checked it: TOC `## Version: v0.2.0`, Interface 16001, all 55 TOC-listed files present (65 zip entries counting folders), including `UI/SmartButtons.lua`, `Modules/PvP.lua` and `Data/PvP.lua`. It is marked Latest. The packager's commit-list notes were replaced with a short summary in the v0.1.x style. No Linux executables, so no autonomix-cli.
 - **v0.2.0** is the latest release. In the repo the TOC says `@project-version@`; the packager fills in the tag's version in the release zip.
+
+## Specs guide, totem guide, consumables bar (2026-12-12): on a PR, not merged
+
+**PR:** https://github.com/ninepointlabs/tazus-addon/pull/3, `feature/specs-totems-consumables` → `main` (not merged, tagged or released). Built from Hermes' brief of 2026-12-10. The research edits that sat uncommitted on `main` (`research/NOTES.md` Nov 17 to Dec 8 recheck log, `research/sources.md` Dec 8 sources) are carried in their own commit, unchanged.
+
+### What changed
+1. **Learn the Shaman › Your specs** (new sub-tab, your spec first): per spec, role, where it shines, 3 to 5 plain sentences on how it plays, weapons by level, and 3 or 4 key buttons. Forever facts only: no dual wield, Enhancement is two-handed, train Two-Handed Maces and Axes early, slow 2H (3.3 to 3.8) from Windfury Weapon at 30, casters on staves or one-hand plus shield. Stormstrike's level conflict and Riptide's numbers are flagged.
+2. **Learn the Shaman › Totems & imbues** now opens with **Totems made simple**: what totems are, the four elements, one per element; every totem by element with learn level, one line on what it does and "Drop it:" when; the most useful marked with `*`; the Call of quests with done/level and a button to Leveling › Class quests; tools (Totems hint, totem sets, Rotation › Totems & imbues, Blizzard's tracker and Call of the Elements); and a short survey of Forever totem addons (TotemTimers Forever, ShamanPower, ForeverTotems, FloTotemBar Forever: page claims only, not tested). The existing totem articles follow.
+   - **Why there:** no new screen. One new sub-tab for specs; the totem guide sits at the top of the totem section players already use.
+3. **Consumables bar** (`Modules/Consumables.lua`, `UI/ConsumablesBar.lua`, Settings › Consumables, `/tazu consumables`): Eat & drink (left eat, right drink, middle both), Healing Potion, Mana Potion, Healthstone, Bandage, Buff Food, Elixir, Weapon Oil or Stone (applied to the main hand; stones for Enhancement, spell oils otherwise, matched to axe or mace), plus an Ankh count once Reincarnation is known. Best usable item for your level, smallest stack first, counts shown, secure `/use bag slot`, picks and layout only out of combat, "hidden" for a secret count. No mage parts.
+4. **Switches** (all default on): Settings › General › "Your specs" guide and "Totems made simple" guide; Settings › Consumables › Show the consumables bar. Off: the guide is not rendered / the bar is never built, no bag scan, bag events do nothing for it.
+5. **What's new:** one "Tazu's Addon" entry (research `changes_log`, source shown as Tazu's Addon). `Data/Changes.lua` stays poller-owned.
+6. README (Getting started, Features, new "The consumables bar" section, slash commands), `research/sources.md`, TOC notes.
+
+### Checks (2026-12-12, headless)
+| Check | Result |
+|---|---|
+| `lua5.1 tests/run.lua` | **54/54** (8 new: specs guide, totem guide, consumables classify/pick, bar from mocked bags incl. combat freeze and Ankh, bar off, slash, What's new + secret Ankh count, addon loads with everything off) |
+| `python3 tools/build_data.py --check` | up to date |
+| `luac5.1 -p` on every `.lua` | pass |
+| `python3 tools/shaman-changes-poller/tests/test_poller.py` | pass |
+| `python3 tools/ivcalc.py` | 9 builds, 0 need attention |
+
+### Check in game
+- Learn the Shaman › Your specs and › Totems & imbues read well and fit the window; toggles in Settings › General hide them.
+- Consumables bar: right items at your level, counts, left/right/middle on Eat & drink, a potion click uses one, the weapon stone lands on the main hand with one click, nothing changes mid-combat, bar drag when unlocked, off really hides it.
+- Ankh count from level 30.
 
 ## v0.2 (2026-11-25): merged to main, released as v0.2.0
 

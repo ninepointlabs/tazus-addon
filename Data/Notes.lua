@@ -452,6 +452,13 @@ ns.Data.ChangesLog = {
     source_url = "https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-november-13-2026",
     checked = "2026-11-14",
   },
+  {
+    date = "2026-12-12",
+    source = "Tazu's Addon",
+    change = "New in Tazu's Addon: a \"Your specs\" guide and \"Totems made simple\" in Learn the Shaman, and a consumables bar with smart buttons for food, drink, potions, bandages, buff food, elixirs and weapon oils (Settings > Consumables).",
+    source_url = "https://github.com/ninepointlabs/tazus-addon",
+    checked = "2026-12-12",
+  },
 }
 
 ns.Data.ChangeSources = {

@@ -28,6 +28,8 @@ local function OnLogin()
     ns.Tooltip.Install() -- gear tips follow the active profile's spec
     pcall(ns.Bags.Install)
     ns.RefreshBars()
+    if ns.Consumables.Enabled() then pcall(ns.Consumables.Scan) end
+    pcall(ns.ConsumablesBar.Refresh)
     ns.DualSpec.Register(f)
 
     for _, ev in ipairs({ "PLAYER_LEVEL_UP", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "UNIT_AURA",
@@ -131,6 +133,7 @@ f:SetScript("OnEvent", function(_, event, ...)
             ns.Hud.Toast("New lesson: " .. l.title, "Open Learn the Shaman (/tazu learn).", "Interface\\Icons\\INV_Misc_Book_07")
         end
         ns.db.char.lastLevel = level
+        ns.Consumables.QueueScan()
         SoftRefresh()
         BagRefresh()
     elseif event == "PLAYER_REGEN_DISABLED" then
@@ -156,6 +159,7 @@ f:SetScript("OnEvent", function(_, event, ...)
     elseif event == "SPELLS_CHANGED" then
         ns.Learn.ScanSpells(false)
         if not InCombatLockdown() then ns.RefreshBars() end
+        ns.Consumables.QueueScan() -- the Ankh count shows once Reincarnation is known
     elseif event == "PLAYER_TARGET_CHANGED" then
         pcall(ns.Hints.Update)
     elseif event == "UNIT_AURA" then
@@ -173,14 +177,17 @@ f:SetScript("OnEvent", function(_, event, ...)
         if unit == "player" then pcall(ns.Imbue.Update) pcall(ns.Hints.Update) end
     elseif event == "PLAYER_EQUIPMENT_CHANGED" then
         ns.Stats.ClearCache()
+        ns.Consumables.QueueScan() -- the weapon oil or stone has to fit the new weapon
         SoftRefresh()
         BagRefresh()
     elseif event == "GET_ITEM_INFO_RECEIVED" then
         SoftRefresh() -- uncached items were never stored in the stat cache, so no clear needed
         BagRefresh()
+        ns.Consumables.QueueScan() -- items whose tooltip wasn't ready get a kind now
     elseif event == "BAG_UPDATE_DELAYED" then
         SoftRefresh()
         BagRefresh()
+        ns.Consumables.QueueScan()
     elseif event == "GROUP_ROSTER_UPDATE" then
         if not InCombatLockdown() then ns.RefreshBars() end
     end
@@ -189,6 +196,7 @@ f:RegisterEvent("ADDON_LOADED")
 f:RegisterEvent("PLAYER_LOGIN")
 
 ns.On("SPEC_CHANGED", function()
+    ns.Consumables.QueueScan() -- buff food and weapon oil follow the spec
     ns.Stats.ClearCache()
     ns.Bags.Reset()
     BagRefresh()
@@ -220,7 +228,7 @@ local function Slash(msg)
     local tabs = { home = "home", overview = "home", rotation = "rotation", learn = "learn", leveling = "leveling", talents = "talents",
         gear = "gear", quests = "quests", trainer = "trainer", riding = "riding", training = "training", spells = "training", mounts = "mounts", gold = "mounts",
         reminders = "reminders", news = "news", changes = "news", sources = "sources", about = "about", settings = "settings", options = "settings", config = "settings",
-        mana = "mana", totems = "totems", totem = "totems", imbues = "totems", cooldowns = "cooldowns", cds = "cooldowns" }
+        mana = "mana", specs = "specs", consumables = "consumables", totems = "totems", totem = "totems", imbues = "totems", cooldowns = "cooldowns", cds = "cooldowns" }
     if cmd == "" then
         ns.UI.Toggle()
     elseif cmd == "spec" then
@@ -274,6 +282,11 @@ local function Slash(msg)
         if InCombatLockdown() then ns.Print("Out of combat only.") return end
         ns.ShamanBar.ResetPosition()
         ns.Print("Shaman bar moved back to its default spot.")
+    elseif cmd == "consumables" or cmd == "food" then
+        if arg == "reset" then ns.ConsumablesBar.ResetPosition() ns.Print("Consumables bar moved back to its default spot.") return end
+        if ns.ConsumablesBar.SetEnabled(not ns.db.char.consumables.enabled) then
+            ns.Print("Consumables bar " .. (ns.db.char.consumables.enabled and "on" or "off") .. ".")
+        end
     elseif cmd == "remind" then
         CheckReminders(true)
     elseif tabs[cmd] then
@@ -282,7 +295,7 @@ local function Slash(msg)
         ns.Print("/tazu [home|rotation|gear|leveling|talents|learn|news|settings] · also: totems cooldowns mana trainer quests riding reminders sources about")
         ns.Print("/tazu spec [ele|enh|resto] · /tazu profile [A|B] · /tazu hud · /tazu reset-hud · /tazu remind")
         ns.Print("/tazu imbue [key|debug] · /tazu shock [key|shift|ctrl|alt] · /tazu heal [key] · /tazu nova [key] · /tazu bar (reset position)")
-        ns.Print("/tazu pvp [on|off] (PvP mode for this profile)")
+        ns.Print("/tazu pvp [on|off] (PvP mode for this profile) · /tazu consumables [reset] (turn the consumables bar on or off)")
     end
 end
 

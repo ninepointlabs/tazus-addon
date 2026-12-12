@@ -3465,4 +3465,188 @@ ns.Data.Learn = {
       },
     },
   },
+  spec_guides = {
+    checked = "2026-12-12",
+    intro = "Shamans have three specs. You can read all three here; pick yours in Settings > General. Talents start at level 10 and dual spec comes at 40, so you can keep a second spec for groups.",
+    intro_sources = { "https://news.blizzard.com/en-us/article/24302097/world-of-warcraft-forever-class-deep-dives-mage-and-shaman", "https://www.icy-veins.com/wow-forever/enhancement-shaman-leveling" },
+    Elemental = {
+      role = "Damage at range (spells)",
+      shines = "Dungeons and raids as ranged damage. A fine leveler if you watch your mana.",
+      how = { "Elemental stands back and throws lightning. Lightning Bolt is your main spell from level 1.", "Flame Shock (level 10) burns over time, and Earth Shock (level 4) is a quick hit that also stops an enemy's cast. The shocks share one cooldown.", "From level 32 Chain Lightning hits several enemies at once. At 40 the Lightning Mastery talent gives you a short burst window.", "Mana is your limit: drink between fights, and use totems like Stoneskin and Earthbind to stay safe." },
+      weapons = {
+        {
+          when = "Any level",
+          text = "A caster weapon: a staff, or a one-hand mace or dagger with a shield. Icy Veins' leveling picks are mostly staves, with maces and daggers as fallbacks.",
+        },
+        {
+          when = "Early",
+          text = "Visit a weapon trainer in Orgrimmar or Ironforge to learn Two-Handed Maces and Axes. In Forever many of them carry caster stats (Icy Veins).",
+        },
+        {
+          when = "Level 30+",
+          text = "The Tempest's Weapons quest (after Call of Air) can give Lightning's Grasp, one of Icy Veins' best leveling picks.",
+        },
+        {
+          when = "Level 60",
+          text = "Wowhead's pre-raid lists use a one-hand weapon with an off-hand or shield.",
+        },
+      },
+      keys = { "Lightning Bolt", "Flame Shock", "Chain Lightning", "Lightning Mastery" },
+      sources = { "https://www.icy-veins.com/wow-forever/elemental-shaman-leveling", "https://www.wowhead.com/forever/guide/classes/shaman/elemental/dps-leveling-tips", "https://www.icy-veins.com/wow-forever/elemental-shaman-ranged-dps-pve-rotation-cooldowns-abilities", "https://www.wowhead.com/forever/guide/classes/shaman/elemental/bis-gear", "https://www.icy-veins.com/wow-forever/shaman-class-quests" },
+    },
+    Enhancement = {
+      role = "Melee damage",
+      shines = "The leveling pick in this addon (Icy Veins), dungeons and raids as melee, and burst in world PvP.",
+      how = { "Enhancement fights up close with a big, slow two-handed weapon and boosts every swing with a weapon imbue: Rockbiter Weapon early, Windfury Weapon from level 30.", "Stormstrike (talent, from level 25) is your big hit and makes your next shock or Lightning Bolt stronger.", "Melee swings build Maelstrom Weapon stacks. At 5 stacks Lightning Bolt is instant and hits hard.", "Fill gaps with Earth Shock, which also interrupts casts, and keep Lightning Shield up." },
+      weapons = {
+        {
+          when = "From the start",
+          text = "Learn Two-Handed Maces and Axes at a weapon trainer in Orgrimmar or Ironforge as early as you can, then use a two-hander close to your level and upgrade often.",
+        },
+        {
+          when = "Level 30+",
+          text = "Windfury Weapon makes slow two-handers much stronger. Aim for 3.3 to 3.8 speed. The Tempest's Weapons quest offers Rage of the Storm (3.6 speed, Strength since a hotfix).",
+        },
+        {
+          when = "Never",
+          text = "Dual wield is removed in Forever, and Enhancement does not use a shield.",
+        },
+      },
+      keys = { "Stormstrike", "Windfury Weapon", "Lightning Bolt at 5 Maelstrom stacks", "Earth Shock" },
+      flag = "Stormstrike's level: the talent tree allows it at 25 (16th point), while Icy Veins DB lists level 40. The PvP part comes from Skill Capped, a third-party guide.",
+      sources = { "https://www.icy-veins.com/wow-forever/enhancement-shaman-leveling", "https://www.icy-veins.com/wow-forever/enhancement-shaman-melee-dps-pve-guide", "https://www.wowhead.com/forever/guide/classes/shaman/enhancement/overview-pve-dps", "https://www.wowhead.com/forever/guide/classes/shaman/enhancement/dps-leveling-tips", "https://www.icy-veins.com/wow-forever/enhancement-shaman-melee-dps-pve-stat-priority", "https://foreverguide.net/classes/shaman/", "https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-december-1-2026", "https://us.forums.blizzard.com/en/wow/t/wow-forever-hotfixes-december-7-2026/2403040/20", "https://www.skill-capped.com/wowarticles/forever/guides/enhancement-shaman-pvp-guide/", "https://db.icy-veins.com/wow-forever/spells/17364" },
+    },
+    Restoration = {
+      role = "Healing",
+      shines = "Dungeons and raids as a healer. Not recommended for solo leveling (Icy Veins); many players add it as their second spec at 40.",
+      how = { "Restoration keeps the group alive. Healing Wave is your big heal, and Lesser Healing Wave (level 20) is the fast one for emergencies.", "Chain Heal (level 40) jumps between hurt allies and is your main group heal.", "Water Shield (talent, from level 20) gives mana back, and Mana Spring Totem keeps you going.", "When healing is quiet, help out with Lightning Bolt or Fire Nova." },
+      weapons = {
+        {
+          when = "Any level",
+          text = "A healing staff, or a one-hand weapon with a shield. Icy Veins' leveling picks are mostly staves.",
+        },
+        {
+          when = "Level 30+",
+          text = "The Tempest's Weapons quest can give Tidebringer's Claw, one of Icy Veins' best leveling picks for Restoration.",
+        },
+        {
+          when = "Level 60",
+          text = "Wowhead's pre-raid lists use a one-hand weapon with an off-hand or shield.",
+        },
+      },
+      keys = { "Healing Wave", "Lesser Healing Wave", "Chain Heal", "Riptide" },
+      flag = "Riptide's numbers differ between sources (see Learn > How the class works).",
+      sources = { "https://www.icy-veins.com/wow-forever/restoration-shaman-leveling", "https://www.icy-veins.com/wow-forever/restoration-shaman-healer-pve-rotation-cooldowns-abilities", "https://www.wowhead.com/forever/guide/classes/shaman/restoration/bis-gear", "https://www.icy-veins.com/wow-forever/shaman-class-quests" },
+    },
+  },
+  totem_guide = {
+    checked = "2026-12-12",
+    intro = { "Totems are small objects you drop on the ground. They help everyone near them (about 30 yards) for a while, or hurt nearby enemies.", "There are four elements: Earth, Fire, Water and Air. You can have one totem of each element down at a time, so at most four.", "Each element needs its totem item in your bags (Earth, Fire, Water and Air Totem). You get them from the class quests below.", "Buff totems last 5 minutes. Totems stay where you dropped them, so drop them again when you move on." },
+    intro_sources = { "https://news.blizzard.com/en-us/article/24302097/world-of-warcraft-forever-class-deep-dives-mage-and-shaman", "https://us.forums.blizzard.com/en/wow/t/wow-forever-beta-development-notes-%E2%80%93-updated-november-2/2360696" },
+    elements = {
+      Earth = "Protection and control.",
+      Fire = "Damage to nearby enemies.",
+      Water = "Healing, mana and cleansing.",
+      Air = "Group buffs and spell protection.",
+    },
+    when = {
+      ["Stoneskin Totem"] = {
+        when = "Solo leveling, when monsters hit you a lot.",
+        best = true,
+      },
+      ["Earthbind Totem"] = {
+        when = "To slow enemies so you can run or kite. Great in PvP.",
+        best = true,
+      },
+      ["Stoneclaw Totem"] = {
+        when = "When two or more monsters are on you: it pulls their attention for a moment. Does not work on players.",
+      },
+      ["Strength of Earth Totem"] = {
+        when = "Groups with melee, and Enhancement always. The default Earth totem in dungeons and raids.",
+        best = true,
+        flag = "First level differs between sources (Wowhead 4+, endgametools 10).",
+      },
+      ["Tremor Totem"] = {
+        when = "Against fear, charm and sleep, in PvP or on enemies that fear you.",
+      },
+      ["Searing Totem"] = {
+        when = "Your everyday damage totem on one target. Cheap on mana.",
+        best = true,
+      },
+      ["Magma Totem"] = {
+        when = "Packs of three or more enemies, if your mana allows.",
+      },
+      ["Flametongue Totem"] = {
+        when = "Rarely: it does not stack with Windfury Totem, which is usually better.",
+      },
+      ["Frost Resistance Totem"] = {
+        when = "Only against bosses that deal a lot of Frost damage.",
+      },
+      ["Healing Stream Totem"] = {
+        when = "Solo or when someone else covers mana. Small, steady healing.",
+      },
+      ["Poison Cleansing Totem"] = {
+        when = "When enemies poison you (spiders, snakes, poison-using players).",
+      },
+      ["Mana Spring Totem"] = {
+        when = "The default Water totem for casters and in most groups.",
+        best = true,
+      },
+      ["Fire Resistance Totem"] = {
+        when = "Only against bosses that deal a lot of Fire damage.",
+      },
+      ["Disease Cleansing Totem"] = {
+        when = "When enemies give you diseases (many undead).",
+      },
+      ["Mana Tide Totem"] = {
+        when = "A Restoration cooldown: drop it when you or your group run low on mana.",
+      },
+      ["Grounding Totem"] = {
+        when = "Against casters: it soaks up one harmful spell aimed at your group. Great in PvP.",
+        best = true,
+      },
+      ["Nature Resistance Totem"] = {
+        when = "Only against bosses that deal a lot of Nature damage.",
+      },
+      ["Windfury Totem"] = {
+        when = "Groups with melee, and Enhancement always (it stacks with your Windfury Weapon now).",
+        best = true,
+      },
+      ["Sentry Totem"] = {
+        when = "Rarely: to watch a spot from afar.",
+      },
+      ["Windwall Totem"] = {
+        when = "Against archers and other ranged attackers.",
+      },
+      ["Grace of Air Totem"] = {
+        when = "When another Shaman already brings Windfury Totem.",
+        flag = "Whether it stacks with Windfury Totem is a recorded conflict.",
+      },
+    },
+    when_sources = { "https://www.icy-veins.com/wow-forever/enhancement-shaman-leveling", "https://www.icy-veins.com/wow-forever/elemental-shaman-leveling", "https://www.icy-veins.com/wow-forever/restoration-shaman-leveling", "https://www.icy-veins.com/wow-forever/enhancement-shaman-melee-dps-pve-rotation-cooldowns-abilities", "https://www.icy-veins.com/wow-forever/elemental-shaman-ranged-dps-pve-rotation-cooldowns-abilities", "https://www.wowhead.com/forever/guide/classes/shaman/elemental/dps-leveling-tips", "https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-november-13-2026", "https://www.skill-capped.com/wowarticles/forever/guides/enhancement-shaman-pvp-guide/" },
+    quests_text = "Each element's totem item comes from a class quest: Call of Earth at 4, Call of Fire at 10, Call of Water at 20 (no rush, lots of travel) and Call of Air at 30. Your version and progress are under Leveling > Class quests.",
+    tools = { "The Shaman bar's Totems hint shows your totem set for each element and nudges you when one is missing in combat or with an enemy targeted. Pick your PvE and PvP sets in Settings > Shaman bar > Totem sets.", "Rotation > Totems & imbues lists the guide picks for Solo, Dungeon and Raid.", "Blizzard's own totem tracker shows the totems you have down and their time left; right-click one to remove it. At 20, Call of the Elements drops your four preset totems with one cast. Totemic Recall picks them back up and refunds some mana." },
+    tools_sources = { "https://news.blizzard.com/en-us/article/24302097/world-of-warcraft-forever-class-deep-dives-mage-and-shaman" },
+    addons_intro = "Popular totem addons in the Forever category on CurseForge (Dec 2026). Each page says it is made for WoW Forever; we have not tested them. You do not need one, but they add timers and bars:",
+    addons = {
+      {
+        name = "TotemTimers Forever",
+        what = "Timers for totems, shields, imbues and cooldowns, with range checks.",
+      },
+      {
+        name = "ShamanPower",
+        what = "A full totem bar with saved totem sets and group totem assignments.",
+      },
+      {
+        name = "ForeverTotems",
+        what = "A light Shaman bar with totem flyouts, Call buttons and saved totem sets.",
+      },
+      {
+        name = "FloTotemBar Forever",
+        what = "One small bar per element with durations and right-click dismiss.",
+      },
+    },
+    addons_note = "Their pages say some settings can only change out of combat, the same Blizzard rule this addon follows. If you use one, you can turn off this addon's Totems hint in Settings > Shaman bar.",
+    addons_sources = { "https://www.curseforge.com/wow/addons/totemtimers", "https://www.curseforge.com/wow/addons/shamanpower", "https://www.curseforge.com/wow/addons/forevertotems", "https://www.curseforge.com/wow/addons/flototembar-forever" },
+  },
 }
