@@ -1,11 +1,11 @@
--- Settings: General · Shaman bar · Tooltips & bags · Reminders · About the data · About.
+-- Settings: General · Shaman bar · Consumables · Tooltips & bags · Reminders · About the data · About.
 local _, ns = ...
 local UI = ns.UI
 
 UI.SettingsSections = UI.SettingsSections or {}
 local S = UI.SettingsSections
 
-local TABS = { "General", "Shaman bar", "Tooltips & bags", "Reminders", "About the data", "About" }
+local TABS = { "General", "Shaman bar", "Consumables", "Tooltips & bags", "Reminders", "About the data", "About" }
 local tab = "General"
 
 S.General = function(L, c)
@@ -53,9 +53,13 @@ S.General = function(L, c)
 
     L:Label("Learning & window")
     L:Check("Hint the first time I learn a spell", ch.learn.hints, function(v) ch.learn.hints = v end)
+    L:Check("\"Your specs\" guide in Learn the Shaman", ch.guides.specs, function(v) ch.guides.specs = v UI.Refresh() end,
+        "What each spec does, its role, its weapons by level and its key buttons.")
+    L:Check("\"Totems made simple\" guide in Learn the Shaman", ch.guides.totems, function(v) ch.guides.totems = v UI.Refresh() end,
+        "Every totem by element: what it does, when you learn it and when to drop it. Shown at the top of Totems & imbues.")
     L:Check("Show minimap button", not g.minimap.hide, function(v) g.minimap.hide = not v ns.Fire("MINIMAP_TOGGLE") end)
     L:Check("Debug messages", g.debug, function(v) g.debug = v end)
-    L:Text(UI.Hex(UI.C.dim) .. "Slash: /tazu (or /shaman) · /tazu spec ele|enh|resto · /tazu pvp · /tazu rotation · /tazu totems · /tazu imbue key · /tazu shock key · /tazu heal key · /tazu nova key · /tazu bar|r", { size = 12 })
+    L:Text(UI.Hex(UI.C.dim) .. "Slash: /tazu (or /shaman) · /tazu spec ele|enh|resto · /tazu pvp · /tazu rotation · /tazu totems · /tazu imbue key · /tazu shock key · /tazu heal key · /tazu nova key · /tazu bar · /tazu consumables|r", { size = 12 })
 end
 
 -- Cycle a setting through steps (button label "Keep 20" -> next value).
@@ -186,6 +190,39 @@ S["Shaman bar"] = function(L, c)
 
     L:Space(6)
     L:Text(UI.Hex(UI.C.dim) .. "Pick keys your desktop doesn't use (on Omarchy, Super combos belong to the desktop, so they're never offered). No key is bound by default. What the secure buttons cast and their keys only change out of combat (Blizzard rule).|r", { size = 12 })
+end
+
+S.Consumables = function(L, c)
+    local q = ns.db.char.consumables
+    L:Text("A small bar with one button per kind of consumable. Each shows the best one in your bags for your level, with how many you have. Click to use that exact stack: one click, one use. Drag it when unlocked.", { size = 13 })
+    local function refresh() if InCombatLockdown() then ns.Print("Changes apply when combat ends.") end ns.ConsumablesBar.Refresh() end
+    L:Check("Show the consumables bar", q.enabled, function(v) ns.ConsumablesBar.SetEnabled(v) UI.Refresh() end,
+        "Off: the bar is hidden and the addon stops reading your bags for it. Its place and layout are kept.")
+    if not q.enabled then return end
+    L:Check("Locked", q.locked, function(v) q.locked = v end, "Unlock to drag the bar.")
+    L:Check("Vertical", q.vertical, function(v) q.vertical = v refresh() end)
+    L:Check("Keep empty buttons (greyed out)", q.keepEmpty, function(v) q.keepEmpty = v refresh() end)
+    L:Check("Use the smallest stack first", q.smallFirst, function(v) q.smallFirst = v refresh() end,
+        "When two stacks are equally good, finish the small one first so your bags stay tidy.")
+    L:Check("Ankh count (once you know Reincarnation, level 30)", q.ankh, function(v) q.ankh = v refresh() end,
+        "A count only, never clicked. Reincarnation uses one Ankh each time.")
+    L:Label("Buttons")
+    L:Columns({ 0.5, 0.5 })
+    for i, kind in ipairs(ns.ConsumablesBar.ORDER) do
+        if i == 5 then L:NextColumn() end
+        local n = kind == "rest" and (ns.Consumables.Count("food") .. " food, " .. ns.Consumables.Count("water") .. " drink") or tostring(ns.Consumables.Count(kind))
+        L:Check(ns.ConsumablesBar.LABELS[kind] .. UI.Hex(UI.C.dim) .. " (" .. n .. ")|r", q.show[kind], function(v) q.show[kind] = v refresh() end)
+    end
+    L:EndColumns()
+    L:Text(UI.Hex(UI.C.dim) .. "Eat & drink: left-click eats, right-click drinks, middle-click does both. Buff food has its own button and is never eaten by Eat & drink. While leveling, buff food with an experience bonus comes first (Wowhead); at 60 it follows your spec's stats. Weapon oil or stone goes on your main-hand weapon: stones for Enhancement, spell oils for Elemental and Restoration.|r", { size = 12 })
+    L:Source({ source_url = "https://www.wowhead.com/forever/guide/classes/shaman/elemental/dps-leveling-tips" })
+    L:Buttons({
+        { label = "Size " .. math.floor((q.scale or 1) * 100) .. "%", onClick = cycle(q, "scale", { 0.8, 1, 1.2, 1.5 }, refresh) },
+        { label = "Rescan bags", onClick = function() ns.Consumables.Scan() UI.Refresh() end },
+        { label = "Reset position", onClick = function() ns.ConsumablesBar.ResetPosition() end },
+    })
+    L:Note("Consumables are found by known item IDs plus their tooltip text, so new Forever items still show up. Raw meat, crafting materials and the Hearthstone are left out.")
+    L:Text(UI.Hex(UI.C.dim) .. "What each button uses only changes out of combat (Blizzard rule). In combat the counts still update. /tazu consumables turns the bar on or off.|r", { size = 12 })
 end
 
 S["Tooltips & bags"] = function(L, c)

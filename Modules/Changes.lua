@@ -10,7 +10,7 @@ local function researchItems()
     for _, c in ipairs(ns.Data.ChangesLog or {}) do
         table.insert(out, {
             id = "research:" .. c.date .. ":" .. c.change:sub(1, 40),
-            date = c.date, source = "Research", title = c.change, url = c.source_url,
+            date = c.date, source = c.source or "Research", title = c.change, url = c.source_url,
         })
     end
     return out

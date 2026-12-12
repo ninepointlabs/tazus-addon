@@ -3,7 +3,7 @@ local UI = ns.UI
 
 local section = "lessons"
 local SECTIONS = {
-    { "lessons", "Lessons" }, { "spells", "Spells" }, { "talents", "Talents" }, { "mechanics", "How the class works" },
+    { "lessons", "Lessons" }, { "specs", "Your specs", guide = "specs" }, { "spells", "Spells" }, { "talents", "Talents" }, { "mechanics", "How the class works" },
     { "totems", "Totems & imbues" }, { "roles", "In a group" }, { "pvp", "PvP" }, { "leveling", "Leveling" }, { "mistakes", "Common mistakes" },
 }
 
@@ -112,8 +112,85 @@ render.mechanics = articles("mechanics")
 render.roles = articles("roles")
 render.mistakes = articles("mistakes")
 
+local function srcList(L, list)
+    for _, u in ipairs(list or {}) do L:Source({ source_url = u }) end
+end
+
+-- "Your specs": one short card per spec, yours first (Settings > General can turn it off).
+function render.specs(L, c, content)
+    local g = content.spec_guides
+    if not g then L:Text(UI.Hex(UI.C.dim) .. "The spec guide is missing from the teaching content.|r") return end
+    if g.intro then L:Text(g.intro, { size = 12 }) srcList(L, g.intro_sources) end
+    local order = {}
+    if c.spec then table.insert(order, c.spec) end
+    for _, spec in ipairs(ns.SPEC_ORDER) do if spec ~= c.spec then table.insert(order, spec) end end
+    for _, spec in ipairs(order) do
+        local e = g[spec]
+        if e then
+            L:Label(spec)
+            L:Text((spec == c.spec and (UI.Hex(UI.C.good) .. "Your spec.|r ") or "") .. UI.Hex(UI.Accent()) .. "Role:|r " .. (e.role or "") .. "\n" .. UI.Hex(UI.Accent()) .. "Shines in:|r " .. (e.shines or ""), { size = 12 })
+            L:Text(table.concat(e.how or {}, " "), { size = 12 })
+            local w = {}
+            for _, x in ipairs(e.weapons or {}) do table.insert(w, UI.Hex(UI.C.dim) .. (x.when or "") .. ":|r " .. (x.text or "")) end
+            if #w > 0 then L:Text(UI.Hex(UI.Accent()) .. "Weapons|r\n" .. table.concat(w, "\n"), { size = 12 }) end
+            if e.keys then L:Text(UI.Hex(UI.Accent()) .. "Key buttons:|r " .. table.concat(e.keys, " · "), { size = 12 }) end
+            if e.flag then L:Text(UI.FLAG_ICON .. " " .. UI.Hex(UI.C.warn) .. e.flag .. "|r", { size = 11 }) end
+            srcList(L, e.sources)
+            L:Space(4)
+        end
+    end
+    L:Text(UI.Hex(UI.C.dim) .. "Pick or change your spec in Settings > General. Talent builds are under Talents.|r", { size = 11 })
+end
+
+-- "Totems made simple" on top of the Totems & imbues articles.
+local function totemGuide(L, c, content)
+    local g = content.totem_guide
+    if not g then return end
+    L:Label("Totems made simple")
+    L:Text(table.concat(g.intro or {}, " "), { size = 12 })
+    srcList(L, g.intro_sources)
+    L:Text(UI.Hex(UI.C.good) .. "*|r = the ones worth using most. " .. UI.Hex(UI.C.dim) .. "Grey = not learned yet.|r", { size = 11 })
+    for _, el in ipairs(ns.Learn.TotemGuide()) do
+        L:Label(el.element .. " totems")
+        if el.blurb then L:Text(UI.Hex(UI.C.dim) .. el.blurb .. "|r", { size = 11 }) end
+        for _, t in ipairs(el.totems) do
+            local known = ns.Progress.Knows(t.name)
+            local title = (t.best and (UI.Hex(UI.C.good) .. "* |r") or "") .. (known and t.name or (UI.Hex(UI.C.dim) .. t.name .. "|r"))
+            local sub = (t.what or "") .. "\n" .. UI.Hex(UI.Accent()) .. "Drop it:|r " .. (t.when or "")
+            if t.flag then sub = sub .. "\n" .. UI.FLAG_ICON .. " " .. UI.Hex(UI.C.warn) .. t.flag .. "|r" end
+            L:Spell(ns.Rotation.SpellId(t.name), title, sub, known and (UI.Hex(UI.C.good) .. "known|r") or ("level " .. tostring(t.level or "?")))
+        end
+    end
+    srcList(L, g.when_sources)
+    L:Label("Totem class quests")
+    L:Text(g.quests_text or "", { size = 12 })
+    for _, q in ipairs(ns.Progress.ClassQuests(c.race, c.faction)) do
+        if (q.name or ""):find("^Call of") then
+            local done = ns.Progress.ClassQuestDone(q)
+            L:Text((done and (UI.Hex(UI.C.good) .. "Done|r  ") or (UI.Hex(UI.C.dim) .. "Level " .. tostring(q.level or "?") .. "|r  ")) .. q.name
+                .. (q.reward and (UI.Hex(UI.C.dim) .. "  · " .. q.reward .. "|r") or ""), { size = 12, indent = 10 })
+            L:Source(q)
+        end
+    end
+    L:Buttons({ { label = "Open Class quests", onClick = function() UI.Open("leveling", "Class quests") end } }, 140)
+    L:Label("Tools to manage them")
+    for _, t in ipairs(g.tools or {}) do L:Text(t, { size = 12 }) end
+    srcList(L, g.tools_sources)
+    if g.addons and #g.addons > 0 then
+        L:Text(UI.Hex(UI.C.dim) .. (g.addons_intro or "") .. "|r", { size = 12 })
+        for _, a in ipairs(g.addons) do L:Text(UI.Hex(UI.Accent()) .. a.name .. ":|r " .. (a.what or ""), { size = 12, indent = 10 }) end
+        if g.addons_note then L:Text(UI.Hex(UI.C.dim) .. g.addons_note .. "|r", { size = 11 }) end
+        srcList(L, g.addons_sources)
+    end
+    L:Label("More about totems and imbues")
+end
+
 -- Totems, weapon imbues, shields and Maelstrom Weapon in Forever.
-render.totems = articles("totems")
+local totemArticles = articles("totems")
+function render.totems(L, c, content)
+    if ns.Learn.GuideOn("totems") then totemGuide(L, c, content) end
+    totemArticles(L, c, content)
+end
 
 -- World PvP: the totem picks and tips (research "pvp"), plus the PvP mode switch.
 function render.pvp(L, c, content)
@@ -179,9 +256,14 @@ UI.RegisterPanel({
             return
         end
         local items = {}
+        local current = false
         for _, s in ipairs(SECTIONS) do
-            table.insert(items, { label = s[2], active = section == s[1], onClick = function() section = s[1] UI.Refresh() end })
+            if not s.guide or ns.Learn.GuideOn(s.guide) then
+                if s[1] == section then current = true end
+                table.insert(items, { label = s[2], active = section == s[1], onClick = function() section = s[1] UI.Refresh() end })
+            end
         end
+        if not current then section = "lessons" items[1].active = true end -- a guide turned off while open
         L:Tabs(items)
         L:Note("Teaching content checked " .. (content.checked or "?") .. ". Entries marked with ! are facts the research couldn't confirm.")
         render[section](L, c, content)

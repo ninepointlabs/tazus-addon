@@ -29,6 +29,7 @@ UI.ALIASES = {
     sources = { "settings", "About the data" }, about = { "settings", "About" }, changes = { "news" },
     mana = { "rotation", "Mana" }, totems = { "rotation", "Totems & imbues" }, imbues = { "rotation", "Totems & imbues" },
     imbue = { "settings", "Shaman bar" }, bar = { "settings", "Shaman bar" }, cooldowns = { "rotation", "Cooldowns" },
+    specs = { "learn", "Your specs" }, consumables = { "settings", "Consumables" },
 }
 
 local W, H, SIDE, HEAD = 980, 660, 210, 56

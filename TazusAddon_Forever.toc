@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: Tazu's Addon
-## Notes: The do-everything Shaman companion for WoW Forever: spec-aware rotation help, a Shaman bar (weapon imbue, Smart Shock, Smart Heal and Fire Nova buttons, shield, totem-set and Stoneform hints), PvP mode, talents, gear tips, Horde and Alliance (Dwarf) leveling, totem class quests, reminders and Learn the Shaman.
+## Notes: The do-everything Shaman companion for WoW Forever: spec-aware rotation help, a Shaman bar (weapon imbue, Smart Shock, Smart Heal and Fire Nova buttons, shield, totem-set and Stoneform hints), PvP mode, a consumables bar, talents, gear tips, Horde and Alliance (Dwarf) leveling, totem class quests, reminders and Learn the Shaman (with spec and totem guides).
 ## Author: Nine Point Labs
 ## Version: @project-version@
 ## X-Website: https://github.com/ninepointlabs/tazus-addon
@@ -41,6 +41,7 @@ Modules\Changes.lua
 Modules\Learn.lua
 Modules\Tooltip.lua
 Modules\Map.lua
+Modules\Consumables.lua
 UI\Widgets.lua
 UI\Main.lua
 UI\Panels\Home.lua
@@ -63,5 +64,6 @@ UI\ImbueButton.lua
 UI\SmartButtons.lua
 UI\FireNovaButton.lua
 UI\Hints.lua
+UI\ConsumablesBar.lua
 UI\Minimap.lua
 Core\Boot.lua

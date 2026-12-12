@@ -20,6 +20,7 @@ It's the fourth sibling of [Andric's Addon](https://andricsaddon.myazerothlife.c
 - [Getting started](#getting-started)
 - [Features](#features)
 - [The Shaman bar](#the-shaman-bar)
+- [The consumables bar](#the-consumables-bar)
 - [What it can't do (and why)](#what-it-cant-do-and-why)
 - [Slash commands](#slash-commands)
 - [Where the information comes from](#where-the-information-comes-from)
@@ -48,6 +49,7 @@ Download the zip from [GitHub Releases](https://github.com/ninepointlabs/tazus-a
 2. Pick a spec. Under level 10 there are no talents yet, so pick what you plan to level as. The plan: **level as Enhancement**, then at 40 make dual spec **Enhancement (A) + Restoration (B)** for groups. Elemental is also a solid caster leveler; Restoration is for groups, not solo. Each profile keeps its own spec and follows your talent spec automatically.
 3. Drag the **Shaman bar** (imbue, Smart Shock, Smart Heal and Fire Nova buttons; Shield, Totems and, for Dwarves, Stoneform hints) somewhere handy. Keys are optional and unbound by default.
 4. On a PvP-ruleset realm the addon suggests **PvP mode** once; `/tazu pvp` switches it for the active profile.
+5. New to the class? Read **Learn the Shaman › Your specs** and **Totems & imbues** (it starts with *Totems made simple*). The **consumables bar** shows up once you carry food, drink or potions.
 
 ## Features
 
@@ -59,7 +61,7 @@ The window has grouped screens: **Home** · *Play:* Rotation, Gear · *Progress:
 - **Leveling:** your race's path, detected from race and faction: Orc/Troll from the Valley of Trials (Durotar, the Barrens …) or Dwarf from Coldridge Valley (Dun Morogh, Loch Modan, Wetlands, then Icy Veins' zone ranges to 60); zones and dungeons, trainer, Horde or Alliance Shaman trainers, class quests in your race's version (Call of Earth 4, Call of Fire 10, Call of Water 20, Call of Air 30, The Tempest's Weapons; other races' versions stay hidden), riding & gold.
 - **PvP mode** (per profile): the World PvP priority list, your PvP totem set in the Totems hint (with the situational pick against the enemy player you target: Grounding vs casters, Tremor vs fear, Earthbind to kite), and PvP tips in Learn. On a realm whose id ends in "PvP" the addon suggests it once; it never turns itself on.
 - **Talents:** builds drawn on Forever's own Shaman trees, each decoded and validated (every level-60 build is exactly 51 points), with notes on what changed between the deep dive, the Nov 2 launch notes and the Nov 10–13 hotfixes.
-- **Learn the Shaman:** every spell and talent, totems in Forever, weapon imbues, shields and Maelstrom Weapon, group role and etiquette, **PvP**, leveling tips, common mistakes and level-gated lessons (do Call of Earth at 4).
+- **Learn the Shaman:** **Your specs** (each spec in plain words: what it does, its role, where it shines, which weapons to use and when by level, and its key buttons), **Totems made simple** (the four elements, every totem with its learn level and when to drop it, the most useful ones marked, the totem class quests, and tools to manage totems including popular Forever totem addons), every spell and talent, totems in Forever, weapon imbues, shields and Maelstrom Weapon, group role and etiquette, **PvP**, leveling tips, common mistakes and level-gated lessons (do Call of Earth at 4).
 - **Reminders, What's new** (from `tools/shaman-changes-poller`), **Settings** (with About, named for Tazu).
 
 ## The Shaman bar
@@ -73,6 +75,18 @@ The window has grouped screens: **Home** · *Play:* Rotation, Gear · *Progress:
 - **Stoneform hint (Dwarves):** lights up when a Poison, Disease or Bleed is on you, but only when the game lets the addon read your own debuffs; otherwise it says nothing. Bleeds count only when the client labels a debuff "Bleed".
 
 The bar **complements Blizzard's own totem tracker and Call of the Elements bar**; it never replaces or covers them. Hints don't cast. The four buttons are secure buttons with `/cast` lines: one press = one cast, and what they cast only changes out of combat.
+
+## The consumables bar
+
+A small movable bar (Settings › Consumables, on by default) with one button per kind of consumable. Each button shows the best item in your bags **for your level**, with a count:
+
+- **Eat & drink:** left-click eats, right-click drinks, middle-click does both. Never eats your buff food.
+- **Healing Potion, Mana Potion, Healthstone, Bandage, Elixir:** click to use the stack shown.
+- **Buff Food:** while leveling, the biggest experience bonus first (Wowhead: even the weakest buff food gives 5% more experience); at 60 it follows your spec's stats.
+- **Weapon Oil or Stone:** puts it on your main-hand weapon. Sharpening stones or weightstones (to fit an axe or a mace) for Enhancement, spell oils for Elemental and Restoration. Weapon oils and stones stack with Shaman imbues.
+- **Ankh:** a count only, once you know Reincarnation (level 30). Shows "hidden" if the game won't say.
+
+Items are found by known item IDs plus their tooltip, so new Forever items still show up. Raw meat, crafting materials and the Hearthstone are left out. Empty kinds are hidden unless you ask to keep them. The buttons are secure `/use <bag> <slot>` buttons: one click, one use. What each uses and the layout only change out of combat; counts still update in combat. Turned off, the bar is hidden and the addon stops reading your bags for it.
 
 ## What it can't do (and why)
 
@@ -92,6 +106,8 @@ Forever runs Blizzard's newer addon restrictions: **no combat log for addons**, 
 | `/tazu nova [key]` | Toggle the Fire Nova button or set its key |
 | `/tazu pvp [on\|off]` | PvP mode for the active profile |
 | `/tazu bar` | Move the Shaman bar back to its default spot |
+| `/tazu consumables [reset]` | Turn the consumables bar on or off, or move it back to its default spot |
+| `/tazu specs` | Open Learn the Shaman › Your specs |
 | `/tazu hud` · `reset-hud` · `remind` | Rotation helper on/off, reset its position, check reminders now |
 
 Keys: Settings › Shaman bar. None are bound by default, Super/Meta combos are refused (they belong to the desktop on Omarchy), and bindings only change out of combat. No `Bindings.xml`, no macros, no `/click`.

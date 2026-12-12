@@ -49,8 +49,8 @@ end
 local SUBS = {
     leveling = { "Path", "Zones & dungeons", "Trainer", "Class quests", "Riding & gold" },
     gear = { "For my level", "Best overall", "By bracket", "Consumables", "Weights" },
-    settings = { "General", "Shaman bar", "Tooltips & bags", "Reminders", "About the data", "About" },
-    learn = { "Lessons", "Spells", "Talents", "How the class works", "Totems & imbues", "In a group", "PvP", "Leveling", "Common mistakes" },
+    settings = { "General", "Shaman bar", "Consumables", "Tooltips & bags", "Reminders", "About the data", "About" },
+    learn = { "Lessons", "Your specs", "Spells", "Talents", "How the class works", "Totems & imbues", "In a group", "PvP", "Leveling", "Common mistakes" },
     rotation = { "Solo", "Dungeon", "Raid", "World PvP", "Totems & imbues", "Cooldowns", "Mana" },
 }
 local function renderSubs(label)
@@ -1202,6 +1202,295 @@ test("Bramm: Dwarf Shaman of the Alliance sees the Dwarf path, trainers, quests 
     S.level = 24
     forget()
     ns.Hints.Refresh()
+end)
+
+
+-- ---------------------------------------------------------------------------
+-- Specs guide, totem guide, consumables bar
+
+local function noDash(s, what) truthy(not tostring(s):find("\226\128\148", 1, true), what .. " has an em dash") end
+
+test("Your specs guide: role, weapons by level and key buttons per spec; switch hides it", function()
+    local g = ns.Data.Learn.spec_guides
+    truthy(g, "spec_guides in learn.json")
+    for _, spec in ipairs(ns.SPEC_ORDER) do
+        local e = g[spec]
+        truthy(e and e.role and e.shines, spec .. " role/shines")
+        truthy(#e.how >= 3 and #e.how <= 5, spec .. ": 3 to 5 plain sentences")
+        truthy(#e.weapons >= 2, spec .. " weapons by level")
+        truthy(#e.keys >= 3 and #e.keys <= 4, spec .. " 3 or 4 key buttons")
+        truthy(#e.sources >= 2, spec .. " sourced")
+        noDash(table.concat(e.how, " ") .. e.role .. e.shines, spec)
+        for _, w in ipairs(e.weapons) do noDash(w.text, spec .. " weapons") truthy(not w.text:lower():find("dual wield is") or w.when == "Never", "no dual wield advice") end
+    end
+    ns.DB.SetSpec("Enhancement")
+    M.texts = {}
+    ns.UI.Open("learn", "Your specs")
+    truthy(textHas("Your specs"), "tab shown")
+    truthy(textHas("Your spec.") and textHas("Key buttons:") and textHas("Two-Handed Maces and Axes"), "spec card renders")
+    truthy(textHas("Dual wield is removed"), "Forever: no dual wield")
+    ns.db.char.guides.specs = false
+    M.texts = {}
+    ns.UI.Open("learn", "Your specs")
+    truthy(not textHas("Your specs") and not textHas("Key buttons:"), "off: tab and guide gone")
+    truthy(textHas("UNLOCKED ("), "falls back to Lessons")
+    ns.db.char.guides.specs = true
+end)
+
+test("Totems made simple: by element, learn level, when to drop, class quests, tools; switch hides it", function()
+    local groups = ns.Learn.TotemGuide()
+    eq(#groups, 4, "four elements")
+    local names, best = {}, {}
+    for _, gr in ipairs(groups) do
+        truthy(#gr.totems >= 4, gr.element .. " totems")
+        local last = 0
+        for _, t in ipairs(gr.totems) do
+            truthy(t.level and t.level >= last, "sorted by level")
+            last = t.level
+            truthy(t.when and t.when ~= "", t.name .. " has a when line")
+            noDash(t.when, t.name)
+            names[t.name] = gr.element
+            if t.best then best[#best + 1] = t.name end
+        end
+    end
+    eq(names["Searing Totem"], "Fire"); eq(names["Grounding Totem"], "Air"); eq(names["Tremor Totem"], "Earth")
+    truthy(#best >= 4 and #best <= 10, "a few flagged as most useful")
+    -- every totem in the data has a guide line
+    for _, t in ipairs(ns.Data.Totems) do truthy(names[t.name], "guide covers " .. t.name) end
+    S.level = 24
+    forget()
+    know("Searing Totem")
+    M.texts = {}
+    ns.UI.Open("learn", "Totems & imbues")
+    truthy(textHas("TOTEMS MADE SIMPLE") and textHas("one totem of each element down at a time"), "intro")
+    truthy(textHas("Drop it:") and textHas("known") and textHas("level 30"), "rows: when, known, learn level")
+    truthy(textHas("Call of Earth") and textHas("Open Class quests"), "class quests linked")
+    truthy(textHas("Totems hint") and textHas("TotemTimers Forever"), "tools and addon survey")
+    truthy(textHas("Totems in Forever"), "existing articles still shown")
+    ns.db.char.guides.totems = false
+    M.texts = {}
+    ns.UI.Open("learn", "Totems & imbues")
+    truthy(not textHas("TOTEMS MADE SIMPLE") and not textHas("Drop it:"), "off: guide gone")
+    truthy(textHas("Totems in Forever"), "articles stay")
+    ns.db.char.guides.totems = true
+    forget()
+end)
+
+local function stockBags()
+    S.itemLines["item:929"] = { "Healing Potion", "Use: Restores 455 to 585 health." }
+    S.itemLines["item:858"] = { "Lesser Healing Potion", "Use: Restores 140 to 180 health." }
+    S.itemLines["item:3928"] = { "Superior Healing Potion", "Use: Restores 700 to 900 health." }
+    S.itemLines["item:7101"] = { "Spiced Wolf Stew", "Use: Restores 552 health over 21 sec. ... become well fed and gain 6 Stamina and Spirit for 15 min." }
+    S.itemLines["item:7103"] = { "Moist Cornbread", "Use: Restores 552 health over 21 sec." }
+    S.itemLines["item:1645"] = { "Moonberry Juice", "Use: Restores 1992 mana over 30 sec." }
+    S.itemLines["item:3530"] = { "Wool Bandage", "Use: Heals 161 damage over 8 sec." }
+    S.itemLines["item:2862"] = { "Rough Sharpening Stone", "Use: When applied to a sharp weapon it increases damage by 2 for 30 minutes." }
+    S.itemLines["item:20744"] = { "Minor Wizard Oil", "Use: While applied to target weapon it increases spell damage by up to 8 for 30 minutes." }
+    S.itemLines["item:6948"] = { "Hearthstone", "Use: Returns you to your home." }
+    S.itemLines["item:4306"] = { "Silk Cloth", "Crafting Reagent" }
+    S.itemInfo[929] = { minLevel = 12, classID = 0 }; S.itemInfo[858] = { minLevel = 3, classID = 0 }
+    S.itemInfo[3928] = { minLevel = 35, classID = 0 }; S.itemInfo[7101] = { minLevel = 20, classID = 0 }
+    S.itemInfo[7103] = { minLevel = 15, classID = 0 }; S.itemInfo[1645] = { minLevel = 25, classID = 0 }
+    S.itemInfo[3530] = { classID = 0 }; S.itemInfo[2862] = { classID = 0 }; S.itemInfo[20744] = { classID = 0 }
+    S.itemInfo[6948] = { classID = 15 }; S.itemInfo[4306] = { classID = 7 }
+    -- a two-handed axe in the main hand (weapon class 2, subclass 1)
+    S.equipped[16] = "item:9999"
+    S.itemInfo[9999] = { classID = 2, subclassID = 1, equipLoc = "INVTYPE_2HWEAPON" }
+    S.bagSlots = { [0] = { "item:929", "item:858", "item:3928", "item:7101" }, [1] = { "item:7103", "item:1645", "item:3530", "item:6948" },
+        [2] = { "item:2862", "item:20744", "item:4306" } }
+    S.bagStacks = { ["0:1"] = 3, ["0:2"] = 5, ["0:4"] = 4, ["1:1"] = 10, ["1:2"] = 6, ["1:3"] = 7 }
+end
+local function emptyBags()
+    S.bagSlots, S.bagStacks, S.equipped[16] = {}, nil, nil
+    ns.Consumables.ClearCache()
+    ns.Consumables.Scan()
+end
+
+test("consumables: classify and pick the best item you can use", function()
+    local C = ns.Consumables.Classify
+    eq(C({ id = 929, name = "Healing Potion", lines = {} }), "health")
+    eq(C({ id = 6948, name = "Hearthstone", lines = {} }), nil, "never the Hearthstone")
+    eq(C({ id = 1, name = "Raw Brilliant Smallfish", lines = { "Use: Restores 30 health over 15 sec." }, classID = 0 }), nil, "no raw fish")
+    eq(C({ id = 2, name = "Silk Cloth", lines = {}, classID = 7 }), nil, "no trade goods")
+    eq(C({ id = 3, name = "New Forever Bread", lines = { "x", "Use: Restores 900 health over 27 sec." }, classID = 0 }), "food", "unknown food by tooltip")
+    eq(C({ id = 4, name = "New Forever Water", lines = { "x", "Use: Restores 900 mana over 27 sec." }, classID = 0 }), "water")
+    eq(C({ id = 5, name = "Feast", lines = { "x", "Use: ... well fed and gain 10% more experience." }, classID = 0 }), "buffFood")
+    local list = { { bag = 0, slot = 1, tier = 3, count = 5, minLevel = 12 }, { bag = 0, slot = 2, tier = 5, count = 2, minLevel = 35 },
+        { bag = 0, slot = 3, tier = 3, count = 1, minLevel = 12 } }
+    eq(ns.Consumables.BestOf(list, 30, true).slot, 3, "level 35 unusable at 30; smallest stack of the rest")
+    eq(ns.Consumables.BestOf(list, 30, false).slot, 1, "smallest first off: biggest stack")
+    eq(ns.Consumables.BestOf(list, 40, true).slot, 2, "strongest usable")
+    local foods = { { bag = 0, slot = 1, itemID = 1, effect = { stats = { Strength = 10 } } },
+        { bag = 0, slot = 2, itemID = 2, effect = { stats = { spell = 10 } } }, { bag = 0, slot = 3, itemID = 3, effect = { stats = {}, xp = 5 } } }
+    eq(ns.Consumables.BestFood(foods, { order = ns.Consumables.StatOrder("Enhancement") }).itemID, 1, "Enhancement: Strength")
+    eq(ns.Consumables.BestFood(foods, { order = ns.Consumables.StatOrder("Elemental") }).itemID, 2, "Elemental: spell power")
+    eq(ns.Consumables.BestFood(foods, { order = ns.Consumables.StatOrder("Elemental"), leveling = true }).itemID, 3, "leveling: XP food")
+    local W = ns.Consumables.WEAPON_ITEMS
+    local items = { { weapon = W[20746] }, { weapon = W[3241] }, { weapon = W[2871] } }
+    eq(ns.Consumables.BestWeaponItem(items, { subclass = 10 }, { spec = "Restoration" }).weapon, W[20746], "staff, healer: oil")
+    eq(ns.Consumables.BestWeaponItem(items, { subclass = 1 }, { spec = "Enhancement" }).weapon, W[2871], "2H axe, Enhancement: sharp stone")
+    eq(ns.Consumables.BestWeaponItem(items, { subclass = 5 }, { spec = "Enhancement" }).weapon, W[3241], "2H mace, Enhancement: blunt stone")
+    eq(ns.Consumables.BestWeaponItem(items, nil, {}), nil, "no weapon, no oil")
+end)
+
+test("consumables bar: best item from mocked bags, counts, secure /use, out-of-combat changes", function()
+    ns.DB.SetSpec("Enhancement")
+    S.level = 30
+    stockBags()
+    ns.Consumables.ClearCache()
+    ns.Consumables.Scan()
+    local list = ns.ConsumablesBar.Refresh()
+    local by = {}
+    for _, v in ipairs(list) do by[v.kind] = v.entry end
+    eq(by.health.itemID, 929, "Healing Potion: best usable at 30 (Superior needs 35)")
+    eq(by.rest.food.itemID, 7103, "eat: cornbread, never the buff food")
+    eq(by.rest.water.itemID, 1645, "drink")
+    eq(by.buffFood.itemID, 7101)
+    eq(by.bandage.itemID, 3530)
+    eq(by.oil.itemID, 2862, "Enhancement with a 2H axe: sharpening stone")
+    eq(by.mana, nil, "empty kinds hidden")
+    local hp = _G.TazusConsumablesBar_health
+    eq(hp:GetAttribute("type"), "macro")
+    eq(hp:GetAttribute("macrotext"), "/use 0 1", "uses that exact stack")
+    eq(hp.count:GetText(), "3", "count shown")
+    eq(_G.TazusConsumablesBar_oil:GetAttribute("macrotext"), "/use 2 1\n/use 16", "oil goes on the main hand")
+    local rest = _G.TazusConsumablesBar_rest
+    eq(rest:GetAttribute("type"), nil, "no plain fallback on Eat & drink")
+    eq(rest:GetAttribute("macrotext1"), "/use 1 1", "left: eat")
+    eq(rest:GetAttribute("macrotext2"), "/use 1 2", "right: drink")
+    eq(rest:GetAttribute("macrotext3"), "/use 1 1\n/use 1 2", "middle: both")
+    truthy(_G.TazusConsumablesBar:IsShown())
+    -- Elemental: wizard oil instead
+    ns.DB.SetSpec("Elemental")
+    ns.Consumables.Scan()
+    eq(_G.TazusConsumablesBar_oil:GetAttribute("macrotext"), "/use 2 2\n/use 16", "Elemental: spell oil")
+    ns.DB.SetSpec("Enhancement")
+    -- level 35: Superior Healing Potion now usable
+    S.level = 35
+    ns.Consumables.Scan()
+    eq(hp:GetAttribute("macrotext"), "/use 0 3", "picks the stronger potion at 35")
+    -- combat: counts update, picks wait
+    S.combat = true
+    S.level = 30
+    ns.Consumables.Scan()
+    eq(hp:GetAttribute("macrotext"), "/use 0 3", "frozen in combat")
+    S.combat = false
+    M.Fire("PLAYER_REGEN_ENABLED")
+    eq(hp:GetAttribute("macrotext"), "/use 0 1", "re-aimed after combat")
+    -- Ankh: count only once Reincarnation is known
+    S.bags[17030] = 2
+    ns.ConsumablesBar.Refresh()
+    truthy(not _G.TazusConsumablesBar_ankh:IsShown(), "no Ankh before Reincarnation")
+    know("Reincarnation")
+    ns.ConsumablesBar.Refresh()
+    truthy(_G.TazusConsumablesBar_ankh:IsShown(), "Ankh shown")
+    eq(_G.TazusConsumablesBar_ankh.count:GetText(), "2")
+    truthy(_G.TazusConsumablesBar_ankh.__kind ~= "Button", "Ankh is a plain frame, not a secure button")
+    S.bags[17030] = nil
+    forget()
+    -- hidden kinds and keep empty
+    ns.db.char.consumables.show.health = false
+    for _, v in ipairs(ns.ConsumablesBar.Refresh()) do truthy(v.kind ~= "health", "hidden kind") end
+    ns.db.char.consumables.show.health = true
+    ns.db.char.consumables.keepEmpty = true
+    eq(#ns.ConsumablesBar.Refresh(), #ns.ConsumablesBar.ORDER, "keep empty: every button")
+    ns.db.char.consumables.keepEmpty = false
+    -- settings render with the bar's counts
+    M.texts = {}
+    ns.UI.Open("settings", "Consumables")
+    truthy(textHas("Show the consumables bar") and textHas("Eat & drink"), "settings tab")
+    for _, m in ipairs(M.macros or {}) do error("no player macros may be created: " .. tostring(m.name)) end
+    emptyBags()
+    S.level = 24
+end)
+
+test("consumables bar off: no scan, no frame updates, hidden; on again works", function()
+    S.level = 30
+    stockBags()
+    ns.Consumables.ClearCache()
+    ns.Consumables.Scan()
+    ns.ConsumablesBar.Refresh()
+    truthy(_G.TazusConsumablesBar:IsShown())
+    truthy(ns.ConsumablesBar.SetEnabled(false))
+    truthy(not _G.TazusConsumablesBar:IsShown(), "off = hidden")
+    local before = ns.Consumables.Last()
+    S.time = 2000
+    M.timers = {}
+    M.Fire("BAG_UPDATE_DELAYED")
+    M.Fire("PLAYER_LEVEL_UP", 31)
+    for _, t in ipairs(M.timers) do t.fn() end -- run whatever got queued
+    truthy(ns.Consumables.Last() == before, "no bag scan while off")
+    eq(ns.Consumables.Scan(), before, "Scan is a no-op while off")
+    truthy(not _G.TazusConsumablesBar:IsShown(), "still hidden")
+    -- can't flip it in combat
+    S.combat = true
+    eq(ns.ConsumablesBar.SetEnabled(true), false, "combat: refused")
+    S.combat = false
+    truthy(ns.ConsumablesBar.SetEnabled(true))
+    truthy(_G.TazusConsumablesBar:IsShown(), "on again")
+    truthy(ns.Consumables.Last() ~= before, "scanned again")
+    S.time = nil
+    emptyBags()
+    S.level = 24
+end)
+
+test("slash: /tazu consumables toggles the bar, /tazu specs opens the guide", function()
+    SlashCmdList.TAZUSADDON("consumables")
+    eq(ns.db.char.consumables.enabled, false)
+    SlashCmdList.TAZUSADDON("consumables")
+    eq(ns.db.char.consumables.enabled, true)
+    M.texts = {}
+    SlashCmdList.TAZUSADDON("specs")
+    truthy(textHas("Key buttons:"), "specs guide opened")
+end)
+
+test("What's new lists this update; Ankh count shows hidden, not a guess, when the value is secret", function()
+    local found = false
+    for _, it in ipairs(ns.Changes.All()) do
+        if it.source == "Tazu's Addon" and (it.title or ""):find("consumables bar", 1, true) then found = true end
+    end
+    truthy(found, "What's new entry for the guides and consumables bar")
+    S.level = 30
+    know("Reincarnation")
+    M.InstallSecrets()
+    S.bags[17030] = M.SECRET
+    eq(ns.Consumables.Ankhs(), nil, "secret count: unknown")
+    ns.ConsumablesBar.Refresh()
+    truthy((_G.TazusConsumablesBar_ankh.count:GetText() or ""):find("hidden", 1, true), "shows hidden")
+    S.bags[17030] = nil
+    M.RemoveSecrets()
+    forget()
+    S.level = 24
+end)
+
+-- Keep last: loads a second copy of the addon with every feature switched off.
+test("the addon loads with everything off", function()
+    M.events = {}
+    TazusAddonCharDB = {
+        guides = { specs = false, totems = false }, consumables = { enabled = false },
+        imbue = { enabled = false }, fireNova = { enabled = false }, shock = { enabled = false }, heal = { enabled = false },
+        shieldHint = { enabled = false }, stoneformHint = { enabled = false }, totemHint = { enabled = false },
+        rotation = { enabled = false }, summary = { enabled = false }, reminders = { enabled = false }, learn = { hints = false },
+    }
+    rawset(_G, "TazusConsumablesBar", nil)
+    local ns2 = M.LoadAddon("TazusAddon_Forever.toc", ".")
+    M.Fire("PLAYER_LOGIN")
+    M.RunTimers()
+    truthy(ns2.db and ns2.db.char.consumables.enabled == false, "logged in with the bar off")
+    eq(rawget(_G, "TazusConsumablesBar"), nil, "the consumables bar is never built while off")
+    eq(ns2.Consumables.Last().at, 0, "no bag scan while off")
+    M.Fire("BAG_UPDATE_DELAYED")
+    M.RunTimers()
+    eq(ns2.Consumables.Last().at, 0, "bag events don't scan while off")
+    for _, key in ipairs(ns2.PanelOrder) do
+        M.texts = {}
+        ns2.UI.Open(key)
+        for _, t in ipairs(M.texts) do truthy(not t:find("This panel hit an error", 1, true), key .. ": " .. t) end
+    end
+    M.texts = {}
+    ns2.UI.Open("learn", "Totems & imbues")
+    for _, t in ipairs(M.texts) do truthy(t ~= "Your specs", "no Your specs tab") end
+    truthy(not textHas("TOTEMS MADE SIMPLE") and not textHas("Drop it:"), "guides off")
 end)
 
 

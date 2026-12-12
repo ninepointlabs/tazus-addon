@@ -73,6 +73,15 @@ DB.charDefaults = {
     stoneformHint = { enabled = true },                      -- Dwarves only
     pvpSuggested = nil,                                      -- realm id we already suggested PvP mode on
     totemHint = { enabled = true },
+    -- Learn the Shaman guides: "Your specs" and "Totems made simple" (on by default).
+    guides = { specs = true, totems = true },
+    -- Consumables bar (UI/ConsumablesBar.lua): secure /use buttons, one press = one use.
+    -- Off = no scan, no frame, no updates.
+    consumables = {
+        enabled = true, locked = true, vertical = false, collapsed = false, scale = 1, point = nil,
+        keepEmpty = false, smallFirst = true, ankh = true,
+        show = { rest = true, health = true, mana = true, healthstone = true, bandage = true, buffFood = true, elixir = true, oil = true },
+    },
     shamanBar = { point = nil },
     window = { tab = "overview" },
     lastLevel = nil,

@@ -90,3 +90,33 @@ function Learn.Entry(name)
     if not c then return nil end
     return (c.spells and c.spells[name]) or (c.talents and c.talents[name])
 end
+
+-- Guides switches (Settings > General). Off = the guide isn't shown at all.
+function Learn.GuideOn(which)
+    local g = ns.db and ns.db.char.guides
+    return g and g[which] and true or false
+end
+
+-- "Totems made simple": totems grouped by element, in learn-level order, with
+-- the hand-written "when to drop it" line and the "most useful" flag.
+-- Returns { { element, blurb, totems = { { name, level, what, when, best, flag } } } }.
+function Learn.TotemGuide()
+    local c = Learn.Content()
+    local guide = c and c.totem_guide
+    if not guide then return {} end
+    local out, byElement = {}, {}
+    for _, e in ipairs(ns.Shaman.ELEMENTS) do
+        local g = { element = e, blurb = guide.elements and guide.elements[e], totems = {} }
+        byElement[e] = g
+        table.insert(out, g)
+    end
+    for _, t in ipairs(ns.Data.Totems or {}) do
+        local g = byElement[t.element]
+        local w = guide.when and guide.when[t.name]
+        if g and w then
+            table.insert(g.totems, { name = t.name, level = t.level, what = t.what, when = w.when, best = w.best == true, flag = w.flag })
+        end
+    end
+    for _, g in ipairs(out) do table.sort(g.totems, function(a, b) return (a.level or 0) < (b.level or 0) end) end
+    return out
+end
