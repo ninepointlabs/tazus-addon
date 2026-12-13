@@ -24,7 +24,7 @@ Tim reported after v0.3.0 that the bar did not pick up Refreshing Spring Water. 
 - The drink pattern also accepts "while drinking" and percent amounts.
 - `/tazu consumables debug` lists what each button found and any consumable it could not place, with its "Use:" line.
 - Checks: `lua5.1 tests/run.lua` 55/55 (1 new), `build_data.py --check` up to date, `luac5.1 -p` pass.
-- Check in game: Refreshing Spring Water shows on Eat & drink (right-click drinks). If not, run `/tazu consumables debug` and send the output.
+- **Confirmed in game by Tim on 2026-12-12 (v0.3.1):** the bar shows his water.
 
 ## Specs guide, totem guide, consumables bar (2026-12-12): merged to main, released as v0.3.0
 
