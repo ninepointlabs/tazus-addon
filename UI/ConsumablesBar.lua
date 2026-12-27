@@ -104,6 +104,8 @@ local function makeButton(kind)
     UI.Font(b.count, 11, "OUTLINE")
     b.count:SetPoint("BOTTOMRIGHT", -2, 2)
     b.count:SetJustifyH("RIGHT")
+    b.cd = CreateFrame("Cooldown", nil, b, "CooldownFrameTemplate")
+    b.cd:SetAllPoints()
     b:RegisterForClicks("AnyUp", "AnyDown")
     b:SetAttribute("useOnKeyDown", false)
     b.kind = kind
@@ -224,6 +226,12 @@ function CB.Update()
         elseif e then
             local n = ns.Consumables.ItemCount(e.itemID)
             b.count:SetText(n > 1 and tostring(n) or (n == 1 and "" or countText(0)))
+            if C_Container and C_Container.GetContainerItemCooldown then
+                local ok, start, dur, enable = pcall(C_Container.GetContainerItemCooldown, e.bag, e.slot)
+                if ok and type(start) == "number" and not ns.Auras.IsSecret(start) and enable ~= 0 and b.cd.SetCooldown then
+                    b.cd:SetCooldown(start, dur or 0)
+                end
+            end
         else
             b.count:SetText("")
         end
